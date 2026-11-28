@@ -43,6 +43,37 @@
 
     <!-- LEFT PANEL -->
     <aside class="left-panel">
+        <section id="accountPanel" class="account-panel" hidden>
+            <h2>Account</h2>
+            <p id="accountStatus" class="panel-status"></p>
+
+            <form id="authForm">
+                <label for="authEmail">Email</label>
+                <input type="email" id="authEmail" autocomplete="username" required>
+                <label for="authPassword">Password</label>
+                <input type="password" id="authPassword" autocomplete="current-password" minlength="6">
+                <button type="submit" class="export-btn" id="loginBtn">Log in</button>
+                <button type="button" class="export-btn secondary" id="signupBtn">Create account</button>
+                <button type="button" class="export-btn secondary" id="resetBtn">Email a reset link</button>
+            </form>
+
+            <div id="newPasswordBox" hidden>
+                <label for="newPassword">New password</label>
+                <input type="password" id="newPassword" autocomplete="new-password" minlength="6">
+                <button type="button" class="export-btn" id="updatePasswordBtn">Save new password</button>
+            </div>
+
+            <div id="sessionBox" hidden>
+                <p>Signed in as <strong id="sessionEmail"></strong></p>
+                <button type="button" class="export-btn secondary" id="logoutBtn">Log out</button>
+                <button type="button" class="export-btn" id="cloudSaveBtn">Save to cloud</button>
+                <button type="button" class="export-btn secondary" id="importCloudBtn">Import JSON to cloud</button>
+                <input type="file" id="importCloudFile" accept="application/json,.json" hidden>
+                <h3>My projects</h3>
+                <div id="projectList"></div>
+            </div>
+        </section>
+
         <h2>Project Settings</h2>
         <p class="system-note">System: <span data-brand="system">modular (cuplock-style/Kwikstage-compatible) system</span></p>
 
@@ -145,6 +176,8 @@
 <script src="js/ui.js"></script>
 <script src="js/image-scale.js"></script>
 <script src="js/grid.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/account.js"></script>
 
 </body>
 </html>

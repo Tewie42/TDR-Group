@@ -214,6 +214,36 @@ body.tool-page * {
     color: #1E73FF;
 }
 
+.account-panel {
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.project-row {
+    border: 1px solid #ddd;
+    padding: 8px;
+    margin: 0 0 8px;
+}
+
+.project-row input {
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.row-actions .export-btn {
+    width: auto;
+    flex: 1 1 40%;
+    margin-top: 0;
+    padding: 8px;
+}
+
 .scaffcalc-container {
     flex: 1;
     min-height: 0;
