@@ -1,4 +1,4 @@
-# Supabase setup for TDR Scaffold Estimator
+# Supabase setup for BayTakeoff
 
 Do this in a **new** Supabase project. Do not reuse the Broscience project. There is no payment step here.
 
