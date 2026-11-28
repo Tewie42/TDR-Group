@@ -1,0 +1,18 @@
+{
+  "name": "BayTakeoff",
+  "short_name": "BayTakeoff",
+  "description": "Scaffold takeoff and material estimates in minutes",
+  "start_url": "./tools/scaffcalc/scaffcalc.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F5F5",
+  "theme_color": "#1E73FF",
+  "icons": [
+    {
+      "src": "assets/tdr-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

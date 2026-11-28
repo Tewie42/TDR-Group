@@ -1,9 +1,8 @@
 // Single source for the product name and the words that must match
-// on the page, in the PDF, and in saved files. The product name is a
-// placeholder until TDR Group chooses the final one.
+// on the page, in the PDF, and in saved files. TDR Group is the company.
 const Brand = {
-    productName: "TDR Scaffold Estimator",
-    tagline: "Material estimates for a modular scaffold, before you order.",
+    productName: "BayTakeoff",
+    tagline: "Scaffold takeoff and material estimates in minutes",
     logoPath: "assets/tdr-logo.svg",
     supportEmail: "support@example.com",
     systemLabel: "modular (cuplock-style/Kwikstage-compatible) system",
@@ -46,12 +45,18 @@ function applyBrand() {
     const logo = document.getElementById("brandLogo");
     if (logo) {
         logo.src = brandLogoUrl();
-        logo.alt = "";
+        logo.alt = Brand.productName;
     }
 
-    if (document.body && document.body.getAttribute("data-title") === "product") {
-        document.title = Brand.productName;
-    }
+    document.querySelectorAll("meta[data-brand-meta]").forEach(el => {
+        const key = el.getAttribute("data-brand-meta");
+        if (key === "name") el.setAttribute("content", Brand.productName);
+        if (key === "tagline") el.setAttribute("content", Brand.tagline);
+    });
+
+    const titleMode = document.body && document.body.getAttribute("data-title");
+    if (titleMode === "product") document.title = Brand.productName;
+    if (titleMode === "home") document.title = Brand.productName + " | TDR Group";
 }
 
 if (document.readyState === "loading") {
