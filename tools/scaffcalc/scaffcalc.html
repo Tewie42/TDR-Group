@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scaffcalc | TDR Group</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="../../css/scaffcalc.css">
 </head>
 
@@ -55,6 +56,12 @@
 
         <label>Image Opacity</label>
         <input type="range" id="opacitySlider" min="0" max="100" value="50">
+
+        <h3>Project File</h3>
+        <button type="button" class="export-btn" id="saveBtn">Save Project</button>
+        <button type="button" class="export-btn secondary" id="loadBtn">Load Project</button>
+        <input type="file" id="loadFile" accept="application/json,.json" hidden>
+        <p id="projectStatus" class="panel-status"></p>
     </aside>
 
     <!-- CENTER PANEL -->
@@ -65,39 +72,49 @@
     <!-- RIGHT PANEL -->
     <aside class="right-panel">
         <h2>Scaffold Summary</h2>
+        <p class="estimate-note">Estimate, verify on site</p>
 
         <p>Total Width: <span id="totalWidth">0</span> m</p>
         <p>Total Height: <span id="totalHeight">0</span> m</p>
         <p>Bays: <span id="bayCount">0</span></p>
         <p>Lifts: <span id="liftCount">0</span></p>
-        <p>Platforms: <span id="platformCount">0</span></p>
+        <p>Platform levels: <span id="platformCount">0</span></p>
 
         <h3>Materials</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Standards: <span id="stdCount">0</span></p>
         <p>Ledgers: <span id="ledgerCount">0</span></p>
         <p>Transoms: <span id="transomCount">0</span></p>
         <p>Braces: <span id="braceCount">0</span></p>
         <p>Platforms: <span id="deckCount">0</span></p>
+        <p>Guardrails: <span id="guardrailCount">0</span></p>
+        <p>Toeboards: <span id="toeboardCount">0</span></p>
+        <p title="The library lists a ladder weight, but the planner does not place ladders.">Ladders: <span id="ladderCount">Not estimated</span></p>
 
         <h3>Totals</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Total Weight: <span id="totalWeight">0</span> tons</p>
         <p>Estimated Man‑Hours: <span id="manHours">0</span></p>
 
         <h3>Stability</h3>
-        <p id="stabilityWarning" style="color:#E53935; font-weight:600;">
-            Stable within standard height-to-base ratio.
+        <p class="estimate-note">Estimate, verify on site</p>
+        <p id="stabilityWarning" style="font-weight:600;">
+            Draw bays to check the 3:1 height-to-base ratio.
         </p>
 
         <h3>Outriggers</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Status: <span id="outriggerStatus">Not Required</span></p>
         <p>Length: <span id="outriggerLength">0.00</span> m</p>
 
-        <button class="export-btn" id="pdfBtn">Download PDF</button>
+        <button type="button" class="export-btn" id="pdfBtn">Download PDF</button>
+        <p id="pdfStatus" class="panel-status"></p>
     </aside>
 
 </div>
 
 <!-- JS FILES -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="js/kwikstage.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/project.js"></script>

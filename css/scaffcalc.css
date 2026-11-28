@@ -138,3 +138,27 @@
 .export-btn:hover {
     background: #1559cc;
 }
+
+.export-btn.secondary {
+    background: #fff;
+    color: #1E73FF;
+    border: 1px solid #1E73FF;
+}
+
+.export-btn.secondary:hover {
+    background: #e8f0ff;
+}
+
+.estimate-note {
+    margin: 0 0 10px;
+    color: #E53935;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.panel-status {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: #6E6E6E;
+    font-size: 12px;
+}
