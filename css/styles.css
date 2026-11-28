@@ -27,8 +27,17 @@ body {
 }
 
 .tdr-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 28px;
     font-weight: 700;
+}
+
+.tdr-logo img {
+    height: 28px;
+    width: auto;
+    display: block;
 }
 
 .tdr-logo .t { color: var(--tdr-grey); }
@@ -151,4 +160,41 @@ body {
     background: var(--tdr-dark);
     color: var(--tdr-white);
     margin-top: 40px;
+}
+
+.tdr-footer a {
+    color: var(--tdr-white);
+}
+
+.hero-note {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+    .tdr-header {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+        gap: 10px;
+    }
+
+    .tdr-nav {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tdr-logo {
+        font-size: 22px;
+    }
+
+    .hero {
+        padding: 48px 16px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
 }

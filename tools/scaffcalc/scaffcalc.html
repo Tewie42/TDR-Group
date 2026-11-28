@@ -3,15 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scaffcalc | TDR Group</title>
+    <title>BayTakeoff</title>
+    <meta name="application-name" content="BayTakeoff" data-brand-meta="name">
+    <meta name="description" content="Scaffold takeoff and material estimates in minutes" data-brand-meta="tagline">
+    <meta property="og:title" content="BayTakeoff" data-brand-meta="name">
+    <meta property="og:description" content="Scaffold takeoff and material estimates in minutes" data-brand-meta="tagline">
+    <meta property="og:site_name" content="TDR Group">
+    <meta name="apple-mobile-web-app-title" content="BayTakeoff" data-brand-meta="name">
+    <meta name="theme-color" content="#1E73FF">
+    <link rel="icon" href="data:,">
+    <link rel="manifest" href="../../manifest.webmanifest">
+    <link rel="stylesheet" href="../../css/styles.css">
     <link rel="stylesheet" href="../../css/scaffcalc.css">
 </head>
 
-<body>
+<body class="tool-page" data-title="product">
 
 <header class="tdr-header">
     <div class="tdr-logo">
-        <span class="t">T</span><span class="d">D</span><span class="r">R</span> Scaffcalc
+        <img id="brandLogo" alt="" width="48" height="28">
+        <span data-brand="name">BayTakeoff</span>
     </div>
 
     <nav class="tdr-nav">
@@ -20,26 +31,36 @@
         <div class="dropdown">
             <button class="dropbtn">Tools ▾</button>
             <div class="dropdown-content">
-                <a href="scaffcalc.html">Scaffold Calculator</a>
+                <a href="scaffcalc.html" data-brand="name">BayTakeoff</a>
             </div>
         </div>
     </nav>
 </header>
+
+<p class="legal-banner" data-brand="disclaimer">Estimate only. Not a structural design. A competent person must check and sign off the scaffold before erection.</p>
 
 <div class="scaffcalc-container">
 
     <!-- LEFT PANEL -->
     <aside class="left-panel">
         <h2>Project Settings</h2>
+        <p class="system-note">System: <span data-brand="system">modular (cuplock-style/Kwikstage-compatible) system</span></p>
 
-        <label>Project Name</label>
+        <label for="projectName">Project Name</label>
         <input type="text" id="projectName" placeholder="e.g. Boiler Scaffold">
 
-        <label>View Mode</label>
+        <label for="clientName">Client</label>
+        <input type="text" id="clientName" placeholder="Client" autocomplete="organization">
+
+        <label for="siteName">Site</label>
+        <input type="text" id="siteName" placeholder="Site or area">
+
+        <label for="viewMode">View Mode</label>
         <select id="viewMode">
             <option value="top">Top View</option>
             <option value="side">Side View</option>
         </select>
+        <p class="hint">Drag a rectangle on the grid to add a bay. In side view, tap a level to add or remove a platform. Delete removes the selected bay.</p>
 
         <label>Total Height (m)</label>
         <input type="number" id="heightInput" value="10" min="2" step="1">
@@ -55,6 +76,12 @@
 
         <label>Image Opacity</label>
         <input type="range" id="opacitySlider" min="0" max="100" value="50">
+
+        <h3>Project File</h3>
+        <button type="button" class="export-btn" id="saveBtn">Save Project</button>
+        <button type="button" class="export-btn secondary" id="loadBtn">Load Project</button>
+        <input type="file" id="loadFile" accept="application/json,.json" hidden>
+        <p id="projectStatus" class="panel-status"></p>
     </aside>
 
     <!-- CENTER PANEL -->
@@ -65,39 +92,53 @@
     <!-- RIGHT PANEL -->
     <aside class="right-panel">
         <h2>Scaffold Summary</h2>
+        <p class="disclaimer-block" data-brand="disclaimer">Estimate only. Not a structural design. A competent person must check and sign off the scaffold before erection.</p>
+        <p class="estimate-note" data-brand="estimate">Estimate, verify on site</p>
 
         <p>Total Width: <span id="totalWidth">0</span> m</p>
         <p>Total Height: <span id="totalHeight">0</span> m</p>
         <p>Bays: <span id="bayCount">0</span></p>
         <p>Lifts: <span id="liftCount">0</span></p>
-        <p>Platforms: <span id="platformCount">0</span></p>
+        <p>Platform levels: <span id="platformCount">0</span></p>
 
         <h3>Materials</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Standards: <span id="stdCount">0</span></p>
         <p>Ledgers: <span id="ledgerCount">0</span></p>
         <p>Transoms: <span id="transomCount">0</span></p>
         <p>Braces: <span id="braceCount">0</span></p>
         <p>Platforms: <span id="deckCount">0</span></p>
+        <p>Guardrails: <span id="guardrailCount">0</span></p>
+        <p>Toeboards: <span id="toeboardCount">0</span></p>
+        <p title="The library lists a ladder weight, but the planner does not place ladders.">Ladders: <span id="ladderCount">Not estimated</span></p>
 
         <h3>Totals</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Total Weight: <span id="totalWeight">0</span> tons</p>
         <p>Estimated Man‑Hours: <span id="manHours">0</span></p>
 
         <h3>Stability</h3>
-        <p id="stabilityWarning" style="color:#E53935; font-weight:600;">
-            Stable within standard height-to-base ratio.
+        <p class="estimate-note" data-brand="estimate">Estimate, verify on site</p>
+        <p class="guide-note" data-brand="guide">This 3:1 figure is a guide, not a design check.</p>
+        <p id="stabilityWarning" style="font-weight:600;">
+            Draw bays to see the 3:1 height-to-base guide. This 3:1 figure is a guide, not a design check.
         </p>
 
         <h3>Outriggers</h3>
+        <p class="estimate-note">Estimate, verify on site</p>
         <p>Status: <span id="outriggerStatus">Not Required</span></p>
         <p>Length: <span id="outriggerLength">0.00</span> m</p>
 
-        <button class="export-btn" id="pdfBtn">Download PDF</button>
+        <button type="button" class="export-btn" id="pdfBtn">Download PDF</button>
+        <p id="pdfStatus" class="panel-status"></p>
+        <p class="hint">Questions: <a data-brand="email" href="mailto:support@example.com">support@example.com</a></p>
     </aside>
 
 </div>
 
 <!-- JS FILES -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="js/brand.js"></script>
 <script src="js/kwikstage.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/project.js"></script>
