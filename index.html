@@ -8,18 +8,19 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 
-<body>
+<body data-title="home">
 
 <header class="tdr-header">
     <div class="tdr-logo">
-        <span class="t">T</span><span class="d">D</span><span class="r">R</span> Group
+        <img id="brandLogo" alt="" width="48" height="28">
+        <span><span class="t">T</span><span class="d">D</span><span class="r">R</span> Group</span>
     </div>
 
     <nav class="tdr-nav">
         <div class="dropdown">
             <button class="dropbtn">Tools ▾</button>
             <div class="dropdown-content">
-                <a href="tools/scaffcalc/scaffcalc.html">Scaffold Calculator</a>
+                <a href="tools/scaffcalc/scaffcalc.html" data-brand="name">TDR Scaffold Estimator</a>
             </div>
         </div>
 
@@ -31,10 +32,11 @@
 
 <section class="hero">
     <h1>Tools Built for Construction Professionals</h1>
-    <p>Accurate, fast, field‑ready calculators for shutdowns, SMPP, scaffolding, and construction.</p>
+    <p data-brand="tagline">Material estimates for a modular scaffold, before you order.</p>
+    <p class="hero-note" data-brand="disclaimer">Estimate only. Not a structural design. A competent person must check and sign off the scaffold before erection.</p>
 
     <a href="tools/scaffcalc/scaffcalc.html" class="cta-button">
-        Launch Scaffcalc
+        Open estimator
     </a>
 </section>
 
@@ -42,15 +44,18 @@
     <h2>Featured Tool</h2>
 
     <div class="tool-card">
-        <h3>Scaffcalc</h3>
-        <p>Kwikstage scaffold calculator for shutdowns and construction teams.</p>
+        <h3 data-brand="name">TDR Scaffold Estimator</h3>
+        <p data-brand="tagline">Material estimates for a modular scaffold, before you order.</p>
+        <p data-brand="system">modular (cuplock-style/Kwikstage-compatible) system</p>
         <a href="tools/scaffcalc/scaffcalc.html" class="tool-button">Open Tool</a>
     </div>
 </section>
 
 <footer class="tdr-footer">
-    © TDR Group — Construction • Tools • Engineering
+    © TDR Group — Construction • Tools • Engineering<br>
+    <a data-brand="email" href="mailto:support@example.com">support@example.com</a>
 </footer>
 
+<script src="tools/scaffcalc/js/brand.js"></script>
 </body>
 </html>

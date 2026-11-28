@@ -324,8 +324,16 @@ function getBayAt(x, y) {
 // ------------------------------------------------------
 // MOUSE EVENTS (TOP VIEW)
 // ------------------------------------------------------
-canvas.addEventListener("mousedown", e => {
+let activePointer = null;
+
+canvas.addEventListener("pointerdown", e => {
     if (currentView !== "top") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (activePointer !== null) return;
+    e.preventDefault();
+
+    activePointer = e.pointerId;
+    if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
 
     const point = eventToCanvas(e);
     const mx = snap(point.x);
@@ -345,9 +353,10 @@ canvas.addEventListener("mousedown", e => {
 
     startX = mx;
     startY = my;
-});
+}, { passive: false });
 
-canvas.addEventListener("mousemove", e => {
+canvas.addEventListener("pointermove", e => {
+    if (e.pointerId !== activePointer) return;
     if (!isDrawing || currentView !== "top") return;
 
     const point = eventToCanvas(e);
@@ -360,7 +369,9 @@ canvas.addEventListener("mousemove", e => {
     needsRedraw = true;
 });
 
-canvas.addEventListener("mouseup", e => {
+function endPointer(e) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
     if (!isDrawing || currentView !== "top") return;
     isDrawing = false;
 
@@ -392,7 +403,10 @@ canvas.addEventListener("mouseup", e => {
     }
 
     needsRedraw = true;
-});
+}
+
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
 
 // ------------------------------------------------------
 // SIDE VIEW CLICK — ADD/REMOVE PLATFORMS
@@ -599,9 +613,11 @@ function captureView(mode) {
 // INIT
 // ------------------------------------------------------
 buildGrid();
-rebuildBays();
-rebuildSideView();
-rebuildOutriggers();
-updateSummary();
+if (typeof restoreDraft !== "function" || !restoreDraft()) {
+    rebuildBays();
+    rebuildSideView();
+    rebuildOutriggers();
+    updateSummary();
+}
 needsRedraw = true;
 animationLoop();

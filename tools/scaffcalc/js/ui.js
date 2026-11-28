@@ -153,19 +153,21 @@ function updateSummary() {
     let unstable = false;
     let stabilityWarning = "";
 
+    const guide = Brand.stabilityGuide;
+
     if (baseWidth <= 0) {
-        stabilityWarning = "Draw bays to check the 3:1 height-to-base ratio.";
+        stabilityWarning = "Draw bays to see the 3:1 height-to-base guide. " + guide;
     } else if (height > baseWidth * 3) {
         unstable = true;
         const requiredBase = (height / 3).toFixed(1);
         stabilityWarning =
             "Height " + height.toFixed(1) + " m is over 3:1 of the " +
             baseWidth.toFixed(1) + " m base (sum of bay widths). Increase the base to at least " +
-            requiredBase + " m or add ties or outriggers.";
+            requiredBase + " m or add ties or outriggers. " + guide;
     } else {
         stabilityWarning =
             "Height " + height.toFixed(1) + " m is within 3:1 of the " +
-            baseWidth.toFixed(1) + " m base (sum of bay widths).";
+            baseWidth.toFixed(1) + " m base (sum of bay widths). " + guide;
     }
 
     warning.textContent = stabilityWarning;
@@ -187,6 +189,7 @@ function updateSummary() {
         project.outriggers.lengthM.toFixed(2);
 
     if (typeof rebuildOutriggers === "function") rebuildOutriggers();
+    saveDraft();
 }
 
 // ------------------------------------------------------
@@ -207,22 +210,68 @@ function backgroundDataUrl() {
     }
 }
 
+function fieldValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+}
+
+const DRAFT_KEY = "tdr-scaffold-estimator-draft";
+
+function projectMeta() {
+    return {
+        name: fieldValue("projectName"),
+        client: fieldValue("clientName"),
+        site: fieldValue("siteName"),
+        view: (typeof currentView !== "undefined") ? currentView : "top",
+        meterSizePx: (typeof meterSizePx !== "undefined") ? meterSizePx : 30,
+        bgOpacity: (typeof bgOpacity !== "undefined") ? bgOpacity : 0.5
+    };
+}
+
+function saveDraft() {
+    try {
+        const meta = projectMeta();
+        if (!project.bays.length && !meta.name && !meta.client && !meta.site) {
+            localStorage.removeItem(DRAFT_KEY);
+            return;
+        }
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(snapshotProject(Object.assign({
+            backgroundDataUrl: null
+        }, meta))));
+    } catch (err) {
+        // Private mode and a full quota should not block the estimate.
+    }
+}
+
+function restoreDraft() {
+    try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        const named = data && (data.name || data.client || data.site);
+        if (!data || !Array.isArray(data.bays) || (!data.bays.length && !named)) return false;
+        applyLoadedProject(data);
+        setStatus("projectStatus", "Restored the draft saved in this browser.");
+        return true;
+    } catch (err) {
+        return false;
+    }
+}
+
+["projectName", "clientName", "siteName"].forEach(id => on(id, "input", saveDraft));
+
 function saveProjectFile() {
-    const name = (document.getElementById("projectName").value || "").trim();
-    const data = snapshotProject({
-        name: name,
-        view: currentView,
-        meterSizePx: meterSizePx,
-        bgOpacity: bgOpacity,
+    const meta = projectMeta();
+    const data = snapshotProject(Object.assign({
         backgroundDataUrl: backgroundDataUrl()
-    });
+    }, meta));
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    const safeName = (name || "scaffcalc").replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "") || "scaffcalc";
+    const safeName = brandFileSlug(meta.name);
 
     link.href = url;
-    link.download = safeName + ".scaffcalc.json";
+    link.download = safeName + ".json";
     link.click();
     URL.revokeObjectURL(url);
     setStatus("projectStatus", "Project saved.");
@@ -237,6 +286,12 @@ function applyLoadedProject(data) {
 
     const nameInput = document.getElementById("projectName");
     if (nameInput) nameInput.value = snap.name || "";
+
+    const clientInput = document.getElementById("clientName");
+    if (clientInput) clientInput.value = snap.client || "";
+
+    const siteInput = document.getElementById("siteName");
+    if (siteInput) siteInput.value = snap.site || "";
 
     const heightInput = document.getElementById("heightInput");
     if (heightInput) heightInput.value = String(project.totalHeightM);
@@ -278,7 +333,7 @@ function loadProjectFile(file) {
             setStatus("projectStatus", "Project loaded.");
         } catch (err) {
             const message = err instanceof SyntaxError
-                ? "Could not read that file. It is not a Scaffcalc project."
+                ? "Could not read that file. It is not a " + Brand.productName + " project."
                 : (err.message || "Could not load that project.");
             setStatus("projectStatus", message);
         }
@@ -311,11 +366,13 @@ function exportPDF() {
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();
     const margin = 12;
+    const footerReserve = 24;
     const contentW = pageW - margin * 2;
-    const name = (document.getElementById("projectName").value || "Untitled").trim() || "Untitled";
+    const meta = projectMeta();
+    const name = meta.name || "Untitled";
 
     function need(y, height) {
-        if (y + height > pageH - 16) {
+        if (y + height > pageH - footerReserve) {
             doc.addPage();
             return 16;
         }
@@ -326,16 +383,43 @@ function exportPDF() {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(16);
     doc.setTextColor(17, 17, 17);
-    doc.text("Scaffcalc report", margin, y);
-    y += 7;
+    doc.text(Brand.productName, margin, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(80, 80, 80);
+    doc.text(Brand.tagline, margin, y);
+    y += 6;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    const disclaimerLines = doc.splitTextToSize(Brand.disclaimer, contentW - 6);
+    const boxH = disclaimerLines.length * 4.2 + 4;
+    doc.setFillColor(17, 17, 17);
+    doc.rect(margin, y, contentW, boxH, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.text(disclaimerLines, margin + 3, y + 5);
+    y += boxH + 5;
+
     doc.setFontSize(11);
     doc.setTextColor(198, 40, 40);
-    doc.text("Estimate, verify on site", margin, y);
+    doc.text(Brand.estimateLabel, margin, y);
     doc.setTextColor(17, 17, 17);
-    y += 7;
+    y += 6;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.text("Project: " + name, margin, y);
+    y += 5;
+    if (meta.client) {
+        doc.text("Client: " + meta.client, margin, y);
+        y += 5;
+    }
+    if (meta.site) {
+        doc.text("Site: " + meta.site, margin, y);
+        y += 5;
+    }
+    doc.setFontSize(10);
+    doc.text("System: " + Brand.systemLabel, margin, y);
     y += 6;
 
     const facts = [
@@ -389,10 +473,20 @@ function exportPDF() {
     y += 5;
     doc.setFontSize(10);
     doc.setTextColor(198, 40, 40);
-    doc.text("Estimate, verify on site", margin, y);
+    doc.text(Brand.estimateLabel, margin, y);
     doc.setTextColor(17, 17, 17);
-    y += 6;
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    const bomDisclaimer = doc.splitTextToSize(Brand.disclaimer, contentW);
+    bomDisclaimer.forEach(line => {
+        y = need(y, 4);
+        doc.text(line, margin, y);
+        y += 4;
+    });
+    y += 2;
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
 
     const bom = [
         ["Standards", document.getElementById("stdCount").textContent],
@@ -437,8 +531,11 @@ function exportPDF() {
     y += 5;
     doc.setFontSize(10);
     doc.setTextColor(198, 40, 40);
-    doc.text("Estimate, verify on site", margin, y);
+    doc.text(Brand.estimateLabel, margin, y);
     doc.setTextColor(17, 17, 17);
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.text(Brand.stabilityGuide, margin, y);
     y += 6;
     doc.setFont("helvetica", "normal");
 
@@ -458,13 +555,15 @@ function exportPDF() {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8);
         doc.setTextColor(198, 40, 40);
-        doc.text("Estimate, verify on site", margin, pageH - 8);
+        doc.text(Brand.estimateLabel, margin, pageH - 18);
+        doc.setTextColor(17, 17, 17);
+        const foot = doc.splitTextToSize(Brand.disclaimer, contentW);
+        doc.text(foot, margin, pageH - 14);
         doc.setFont("helvetica", "normal");
         doc.setTextColor(110, 110, 110);
-        doc.text("TDR Group - Scaffcalc", pageW - margin, pageH - 8, { align: "right" });
+        doc.text(Brand.productName, pageW - margin, pageH - 18, { align: "right" });
     }
 
-    const safeName = name.replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "") || "scaffcalc";
-    doc.save(safeName + "_scaffcalc.pdf");
+    doc.save(brandFileSlug(meta.name) + ".pdf");
     setStatus("pdfStatus", "PDF downloaded.");
 }

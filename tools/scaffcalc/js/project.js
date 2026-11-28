@@ -5,7 +5,9 @@ const project = {
     liftHeightM: 2,
     platformLevels: 3,
     gridSizeM: 1,
-    system: "Kwikstage"
+    system: (typeof Brand !== "undefined" && Brand.systemLabel)
+        ? Brand.systemLabel
+        : "modular (cuplock-style/Kwikstage-compatible) system"
 };
 
 project.outriggers = {
@@ -29,6 +31,15 @@ function snapshotProject(extra) {
         version: 1,
         savedAt: new Date().toISOString(),
         name: typeof info.name === "string" ? info.name : "",
+        client: typeof info.client === "string" ? info.client : "",
+        site: typeof info.site === "string" ? info.site : "",
+        product: {
+            name: Brand.productName,
+            tagline: Brand.tagline,
+            supportEmail: Brand.supportEmail,
+            logoPath: Brand.logoPath
+        },
+        disclaimer: Brand.disclaimer,
         view: info.view === "side" ? "side" : "top",
         meterSizePx: finiteNumber(info.meterSizePx, 30),
         bgOpacity: finiteNumber(info.bgOpacity, 0.5),
@@ -52,7 +63,7 @@ function snapshotProject(extra) {
 
 function restoreProject(data) {
     if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.bays)) {
-        throw new Error("This file is not a Scaffcalc project.");
+        throw new Error("This file is not a " + Brand.productName + " project.");
     }
 
     if (data.bays.length > 500) {
@@ -91,9 +102,11 @@ function restoreProject(data) {
     project.liftHeightM = liftHeightM > 0 ? liftHeightM : 2;
     project.platformLevels = Math.max(0, Math.round(finiteNumber(data.platformLevels, 0)));
     project.gridSizeM = finiteNumber(data.gridSizeM, project.gridSizeM);
-    project.system = typeof data.system === "string" && data.system
+    let system = typeof data.system === "string" && data.system
         ? data.system
-        : "Kwikstage";
+        : Brand.systemLabel;
+    if (system === "Kwikstage") system = Brand.systemLabel;
+    project.system = system;
     project.bays = bays;
     project.totalWidthM = bays.reduce((sum, bay) => sum + (Number(bay.widthM) || 0), 0);
     project.outriggers.required = false;
@@ -106,6 +119,8 @@ function restoreProject(data) {
 
     return {
         name: typeof data.name === "string" ? data.name : "",
+        client: typeof data.client === "string" ? data.client : "",
+        site: typeof data.site === "string" ? data.site : "",
         view: data.view === "side" ? "side" : "top",
         meterSizePx: meter,
         bgOpacity: Math.min(1, Math.max(0, finiteNumber(data.bgOpacity, 0.5))),
